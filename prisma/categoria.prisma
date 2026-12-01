@@ -1,0 +1,11 @@
+model Categoria {
+  id           Int      @id @default(autoincrement())
+  codigo       Int      @unique
+  descricao         String
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt  
+  //Campo virtual do Prisma: indica que UMA categoria pode ter VÁRIOS produtos
+  produtos     Produto[]
+ 
+  @@map("categorias")
+}
