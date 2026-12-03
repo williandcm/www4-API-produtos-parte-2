@@ -45,6 +45,64 @@ const produtoController = {
             return res.status(500).json({ sucesso: false, error: error.message })
         }
     },
+
+    // /produtos/codigo/1
+    listarPorCodigo: async (req, res) =>{
+        try {
+            const { codigo } = req.params;
+            const produto = await produtosModel.finsUniq({
+                where: { codigo: Number(codigo) },
+                include: { categoria: true}
+            })
+            if (!produto){
+                return res.status(404).json({
+                    sucesso:false,
+                    mensagem: 'Produto não encontrado!'
+                })
+            }
+            
+        } catch (error) {
+            return res.status(500).json({ sucesso: false, erro:error.message })
+            
+        }
+    },
+
+    // /produtos/buscar?nome=<nomedoproduto>
+    listarPorNome: async (req, res) =>{
+        try {
+            const { nome } = req.query;
+            const produto = await produtosModel.finsUniq({
+                where: { 
+                    nome: { contains: String(nome || '').toUpperCase() }
+                    },
+                include: { categoria: true}
+            })
+            return res.json({
+                sucesso: true,
+                total: produtos.length,
+                produtos
+            });                      
+        } catch (error) {
+            return res.status(500).json({ sucesso: false, erro:error.message });
+            
+        }
+    },
+
+    // /produtos/categoria/:categoriaId -> Filtra todos os produtos de uma categoria
+    listarPorCategoria: async (req, res) =>{
+        try {
+            const { categoriaId } = req.params;
+            const produto = await produtosModel.findMany({
+                where: { categoriaId: Number(categoriaId) },
+                include: { categoria: true}
+            })
+            return res.json({ sucesso: true, total: produtos.length, produtos })        
+        } catch (error) {
+            return res.status(500).json({ sucesso: false, erro:error.message })
+            
+        }
+    },
+
     atualizar: async (req, res) => {
         try {
             const codigo = Number(req.params.codigo);

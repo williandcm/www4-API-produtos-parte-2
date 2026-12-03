@@ -1,3 +1,4 @@
+const { categoria } = require('../../database/prisma');
 const categoriaModel = require('../models/categoriaModel');
 
 const categoriaController = {
@@ -57,33 +58,56 @@ const categoriaController = {
         }
     },
 
-    atualizar: async (req, res) => {
+
+    listarPorId: async(req, res) =>{
         try {
-            const codigo = Number(req.params.codigo);
+            const { id } = req.params;
+            const categoria = await categoriaModel.findUnique({
+                where: { id: Number(id)},
+                include: { produtos: true} // Traz a lista de produtos da categoria
+            })
+            if (!categoria){
+                return res.status(404).json({ sucesso: false, mensagem: 'Categoria não encontrada'})
+            }
+            return res.json({ sucesso: true, categoria });
+            
+        } catch (error) {
+            return res.status(500).json({ sucesso: false, erro: error.message});
+        }
+    },
+
+    atualizar: async (req, res) =>{
+        try {
+            const { id } = req.params;
             const { descricao } = req.body;
 
-            const existente = await categoriaModel.findUnique({ where: { codigo } });
-            if (!existente) {
-                return res.status(404).json({
+            if (!descricao){
+                return res.status(400).json({
                     sucesso: false,
-                    mensagem: `Categoria com código ${codigo} não encontrada.`
-                });
+                    mensagem: 'A descrição é obrigatoria'
+                })
             }
 
             const categoriaAtualizada = await categoriaModel.update({
-                where: { codigo },
-                data: {
-                    descricao: descricao !== undefined ? String(descricao).toUpperCase() : existente.descricao
-                }
+                where: { id: Number(id)},
+                data: { descricao: String(descricao).toUpperCase()}                 
             });
 
-            return res.status(200).json({
+            return res.json({
                 sucesso: true,
                 mensagem: "Categoria atualizada com sucesso!",
                 categoria: categoriaAtualizada
             });
         } catch (error) {
-            return res.status(500).json({ sucesso: false, error: error.message });
+            if (erro.code === 'P2025'){
+                return res.status(404).json({
+                    sucesso: false,
+                    mensagem: 'Categoria não encontrada!'
+                });
+            }
+            return res.status(500).json({ 
+                sucesso: false, 
+                error: error.message });
         }
     },
 

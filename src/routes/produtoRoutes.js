@@ -6,7 +6,9 @@ const produtoController = require('../Controllers/produtoController');
 // /products/novo
 router.post('/novo', produtoController.criarProduto);
 router.get('/listar', produtoController.listarProdutos);
-
+router.get('/codigo/:codigo', produtoController.listarPorCodigo);
+router.get('/buscar', produtoController.listarPorNome);
+router.get('/categoria/:categoriaId', produtoController.listarPorCategoria);
 // Atualização git professor.
 router.get('/listarPorCodigo', produtoController.listarProdutos);
 router.get('/listarPorNome', produtoController.listarProdutos);
